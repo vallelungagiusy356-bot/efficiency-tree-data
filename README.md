@@ -6,15 +6,13 @@ Data and code accompanying the Perspective paper:
 
 ## Contents
 
-```
-data/
-  dataset_A_gaas_16_records.csv          16 one-sun certified GaAs record cells (1977–2018)
-  dataset_C_csi_19_envelope_points.csv   19 c-Si record-envelope points (1977–2026)
-scripts/
-  gaas_decomposition.py   rebuilds Dataset A from the NREL/PIP chart and computes the four-factor decomposition
-  csi_envelope.py         rebuilds Dataset C (exclusion ledger, per-year envelope, decomposition)
-  perovskite_filter.py    reproduces the 42,443 → 27,982 filtering ledger of the Perovskite Database (v1.0.1)
-```
+| File | Description |
+|------|-------------|
+| `dataset_A_gaas_16_records.csv` | 16 one-sun certified GaAs record cells (1977–2018) |
+| `dataset_C_csi_19_envelope_points.csv` | 19 c-Si record-envelope points (1977–2026) |
+| `gaas_decomposition.py` | rebuilds Dataset A from the NREL/PIP chart and computes the four-factor decomposition |
+| `csi_envelope.py` | rebuilds Dataset C (exclusion ledger, per-year envelope, decomposition) |
+| `perovskite_filter.py` | reproduces the 42,443 → 27,982 filtering ledger of the Perovskite Database (v1.0.1) |
 
 ## Decomposition
 
