@@ -4,15 +4,16 @@ Dataset A (GaAs): rebuild the 16-record one-sun GaAs sample from the NREL/PIP
 Best Research-Cell Efficiency Chart and compute the four-factor decomposition.
 
 Input : 'PIP & NREL data' sheet of the chart workbook (cell-efficiency-data-table.xlsx)
-Output: data/dataset_A_gaas_16_records.csv + printed decomposition table
+Output: rebuilt_dataset_A.csv + printed decomposition table
 
 Reference set (Guillemoles et al., Nat. Photonics 13, 501 (2019), Eg = 1.42 eV):
-    etaSQ = 33.2 %, jscSQ = 32.1 mA/cm2, vocSQ = 1.157 V
+    etaSQ = 33.25 %, jscSQ = 32.1 mA/cm2, vocSQ = 1.157 V
 """
 import numpy as np
 import pandas as pd
 
-ETA_SQ, JSC_SQ, VOC_SQ, KT = 33.2, 32.1, 1.157, 25.692e-3
+JSC_SQ, VOC_SQ, KT = 32.1, 1.157, 25.692e-3
+ETA_SQ = JSC_SQ * VOC_SQ * (VOC_SQ/KT - np.log(VOC_SQ/KT + 0.72)) / (VOC_SQ/KT + 1)   # 33.25 %
 
 def FF0(voc):
     v = voc / KT
@@ -60,4 +61,4 @@ if __name__ == '__main__':
     resid = (df.eta_etaSQ - df.F_SC/100 * df.VOC_ratio/100 * df.FF0_ratio/100 * df.FF_FF0/100 * 100).abs()
     print(f"Max algebraic-closure residual: {resid.max():.3f} pp")
     print(df.round(2).to_string(index=False))
-    df.round(4).to_csv('../data/dataset_A_gaas_16_records.csv', index=False)
+    df.round(4).to_csv('rebuilt_dataset_A.csv', index=False)

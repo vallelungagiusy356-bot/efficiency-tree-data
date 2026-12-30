@@ -4,14 +4,15 @@ Dataset C (c-Si): rebuild the 19-point record envelope (1977-2026).
 
 127 'Crystalline Si Cells' rows -> 118 one-sun non-concentrator rows ->
 per-year maximum -> 17-point running-maximum envelope (1977-2023)
-+ 2 ISFH-certified LONGi HIBC records (2025: 27.9 %, 2026: 28.1 %; refs [30, 31]).
++ 2 ISFH-certified LONGi records (2025: 27.9 %, 2026: 28.3 %, efficiency tables Version 69).
 
-Reference set (Eg = 1.12 eV): etaSQ = 33.6 %, jscSQ = 43.5 mA/cm2, vocSQ = 0.886 V.
+Reference set (Eg = 1.12 eV): etaSQ = 33.59 %, jscSQ = 43.5 mA/cm2, vocSQ = 0.886 V.
 """
 import numpy as np
 import pandas as pd
 
-ETA_SQ, JSC_SQ, VOC_SQ, KT = 33.6, 43.5, 0.886, 25.692e-3
+JSC_SQ, VOC_SQ, KT = 43.5, 0.886, 25.692e-3
+ETA_SQ = JSC_SQ * VOC_SQ * (VOC_SQ/KT - np.log(VOC_SQ/KT + 0.72)) / (VOC_SQ/KT + 1)   # 33.59 %
 
 def FF0(voc):
     v = voc / KT
@@ -19,9 +20,9 @@ def FF0(voc):
 
 FF0_SQ = FF0(VOC_SQ)
 
-ISFH = [  # Year, PCE, F_SC (%), VOC ratio (%)  — as compiled in the paper's Supplementary Table 5
-    (2025, 27.90, 98.86, 84.05),
-    (2026, 28.10, 98.71, 83.69),
+ISFH = [  # Year, PCE, VOC (V), JSC (mA/cm2), FF, group: certified values
+    (2025, 27.90, 0.7447, 43.00, 0.8712, 'LONGi (ISFH-certified HIBC)'),
+    (2026, 28.30, 0.7472, 43.36, 0.873, 'LONGi (ISFH-certified HTBC)'),
 ]
 
 def build_envelope(xlsx_path, sheet='PIP & NREL data'):
@@ -37,7 +38,7 @@ def build_envelope(xlsx_path, sheet='PIP & NREL data'):
     o = o.dropna(subset=['PCE']).sort_values('Year')
     best = o.loc[o.groupby('Year')['PCE'].idxmax()]
     env = best[best.PCE >= best.PCE.cummax() - 1e-9]
-    assert len(env) == 17, f"expected 17 envelope points, got {len(env)}"
+    assert len(env) == 17, f"expected 17 envelope points, got {len(env)}: use the chart release with 127 c-Si rows (see README)"
     print(f"Envelope: 17 points (1977-2023) + 2 ISFH records = 19")
     return env
 
@@ -49,12 +50,9 @@ def decompose(env):
         jsc = pce / (voc * ff)
         rows.append(dict(Year=int(r['Year']), Group=str(r['Group(s)']), PCE=pce,
                          VOC=voc, JSC=jsc, FF=ff, Provenance='NREL/PIP chart'))
-    for yr, pce, fsc, vr in ISFH:
-        voc = VOC_SQ * vr / 100
-        jsc = JSC_SQ * fsc / 100
-        rows.append(dict(Year=yr, Group='LONGi (ISFH-certified HIBC)', PCE=pce,
-                         VOC=voc, JSC=jsc, FF=pce / (voc * jsc),
-                         Provenance='ISFH via refs [30,31]'))
+    for yr, pce, voc, jsc, ff, group in ISFH:
+        rows.append(dict(Year=yr, Group=group, PCE=pce, VOC=voc, JSC=jsc, FF=ff,
+                         Provenance='ISFH-certified record'))
     df = pd.DataFrame(rows)
     df['F_SC (%)'] = (100 * df.JSC / JSC_SQ).round(2)
     df['VOC/VOC,SQ (%)'] = (100 * df.VOC / VOC_SQ).round(2)
@@ -68,4 +66,4 @@ if __name__ == '__main__':
     env = build_envelope(sys.argv[1] if len(sys.argv) > 1 else 'cell-efficiency-data-table.xlsx')
     df = decompose(env)
     print(df.round(2).to_string(index=False))
-    df.round(4).to_csv('../data/dataset_C_csi_19_envelope_points.csv', index=False)
+    df.round(4).to_csv('rebuilt_dataset_C.csv', index=False)
