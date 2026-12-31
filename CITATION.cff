@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use these data or scripts, please cite this archive."
+title: "The Efficiency Tree: datasets and analysis scripts"
+type: software
+version: "1.1.1"
+license: CC-BY-4.0
+abstract: "Datasets and analysis scripts for the manuscript 'The Efficiency Tree: A Hierarchical Reading of Photovoltaic Loss Channels'."
+authors:
+  - family-names: Vallelunga
+    given-names: Giuseppina
+    orcid: "https://orcid.org/0009-0005-3045-5908"
+    affiliation: "IEMEST - Euro-Mediterranean Institute of Science and Technology"
+  - family-names: Insinga
+    given-names: Maria Grazia
+  - family-names: Fernandez
+    given-names: Federica
+repository-code: "https://github.com/vallelungagiusy356-bot/efficiency-tree-data"
